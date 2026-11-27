@@ -3593,7 +3593,8 @@ export class KuroCatEngine {
     if (peekP < 0.55) {
       ctx.save();
       if (peekP > 0.02) ctx.globalAlpha = Math.max(0, 1 - peekP * 1.9);
-      this.drawTail(ctx);
+      if (this.customSkin?.tailStub) this.drawStubTail(ctx);
+      else this.drawTail(ctx);
       ctx.restore();
     }
 
@@ -3794,6 +3795,26 @@ export class KuroCatEngine {
       }
       ctx.restore();
     }
+  }
+
+  private drawStubTail(ctx: CanvasRenderingContext2D): void {
+    // Round puff tail for bear-like skins: tucked against the right hip, wiggles while typing.
+    const s = this.customSkin;
+    if (!s) return;
+    const hip = this.spinePoint(0.84, 0);
+    const wiggle = Math.sin(this.elapsed * 9) * 1.6 * Math.min(1, this.typingEnergy);
+    const cx = hip.x + 50 + wiggle;
+    const cy = hip.y + 18 + this.sleepAmount * 6;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 15, 13, 0.2, 0, Math.PI * 2);
+    ctx.fillStyle = s.tailColor;
+    ctx.fill();
+    if (s.outlineColor) {
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = s.outlineColor;
+      ctx.stroke();
+    }
+    this.liveTailCurvePts = [{ x: cx, y: cy }];
   }
 
   private drawTail(ctx: CanvasRenderingContext2D): void {
